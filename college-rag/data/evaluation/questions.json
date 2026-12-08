@@ -1,6 +1,0 @@
-[
-  {"question": "Сколько файлов с кодом должно быть в программе?", "expected_source": "up01_task.txt"},
-  {"question": "Можно ли использовать нейросети на практике?", "expected_source": "up01_task.txt"},
-  {"question": "Что нужно сдать по итогам практики?", "expected_source": "up01_task.txt"},
-  {"question": "Какие варианты пользовательского интерфейса разрешены?", "expected_source": "up01_task.txt"}
-]

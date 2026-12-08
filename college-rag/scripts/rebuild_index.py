@@ -1,9 +1,0 @@
-"""Полностью пересоздаёт коллекцию Qdrant и индексирует документы заново."""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ingest import main  # noqa: E402
-
-if __name__ == "__main__":
-    sys.exit(main(recreate=True))
