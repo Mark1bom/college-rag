@@ -22,12 +22,36 @@ st.set_page_config(page_title="AI Resume Tailor", page_icon="🧠", layout="wide
 
 PROVIDERS = {"Groq": "groq", "OpenRouter": "openrouter",
              "Ollama Cloud": "ollama", "Ollama Local": "ollama-local"}
+
 DEFAULT_MODELS = {
-    "groq": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
-    "openrouter": ["meta-llama/llama-3.3-70b-instruct", "anthropic/claude-3.5-haiku", "openai/gpt-4o-mini"],
-    "ollama": ["gpt-oss:120b", "qwen3-coder:480b", "deepseek-v3.1:671b"],
-    "ollama-local": [settings.ollama_local_model, "llama3.1", "qwen2.5-coder:7b",
-                     "mistral", "phi4", "gemma3"],
+    "groq": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+    ],
+
+    "openrouter": [
+        "openrouter/free",
+        "nvidia/nemotron-3-ultra:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "google/gemma-4-26b-a4b:free",
+        "recursive/flint-v1.1:free",
+    ],
+
+    "ollama": [
+        "gpt-oss:120b-cloud",
+        "qwen3-coder:480b-cloud",
+    ],
+
+    "ollama-local": [
+        settings.ollama_local_model,
+        "llama3.1",
+        "qwen2.5-coder:7b",
+        "mistral",
+        "phi4",
+        "gemma3",
+    ],
 }
 
 
@@ -314,3 +338,4 @@ with tab_history:
                 if full.get("cover_letter"):
                     st.markdown("#### Сопроводительное письмо")
                     st.markdown(full["cover_letter"])
+
