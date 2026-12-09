@@ -102,7 +102,10 @@ with st.sidebar:
         "Model", DEFAULT_MODELS[pname],
         index=0, key="model_select",
     )
-    custom_model = st.text_input("Или своя модель (приоритетнее)", value="", key="model")
+    custom_model = st.text_input(
+        "Или своя модель (приоритетнее)", value="", key="model_input"
+    )
+    # Ключ "model" не привязан к виджету — его можно безопасно перезаписывать.
     st.session_state.model = custom_model.strip() or model
 
     temperature = st.slider("Temperature", 0.0, 1.0, float(settings.temperature), 0.05)
