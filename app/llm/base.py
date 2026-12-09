@@ -22,6 +22,7 @@ class LLMRateLimitError(LLMError):
 class BaseLLMProvider(ABC):
     name: str = "base"
     default_model: str = ""
+    _requires_api_key: bool = True
 
     def __init__(self, api_key: str, model: str, temperature: float = 0.2):
         self.api_key = api_key
@@ -34,7 +35,7 @@ class BaseLLMProvider(ABC):
 
     def chat(self, prompt: str) -> str:
         """Call the provider with timing/logging. Raises LLMError on failure."""
-        if not self.api_key:
+        if self._requires_api_key and not self.api_key:
             raise LLMError(
                 f"API key for provider '{self.name}' is not set. "
                 "Add it to the .env file."
@@ -77,10 +78,12 @@ class BaseLLMProvider(ABC):
 
 
 def get_provider(provider_name: str, settings, temperature: float | None = None) -> BaseLLMProvider:
-    """Factory: build a provider instance by name ('groq' / 'openrouter' / 'ollama')."""
+    """Factory: build a provider instance by name
+    ('groq' / 'openrouter' / 'ollama' / 'ollama-local')."""
     from app.llm.groq_provider import GroqProvider
     from app.llm.openrouter_provider import OpenRouterProvider
     from app.llm.ollama_provider import OllamaProvider
+    from app.llm.ollama_local_provider import OllamaLocalProvider
 
     name = (provider_name or "").strip().lower()
     temp = settings.temperature if temperature is None else temperature
@@ -91,4 +94,10 @@ def get_provider(provider_name: str, settings, temperature: float | None = None)
         return OpenRouterProvider(settings.openrouter_api_key, settings.openrouter_model, temp)
     if name == "ollama":
         return OllamaProvider(settings.ollama_api_key, settings.ollama_model, temp)
+    if name == "ollama-local":
+        # Local Ollama needs no real API key — skip the key check entirely.
+        provider = OllamaLocalProvider("", settings.ollama_local_model, temp,
+                                       base_url=settings.ollama_local_base_url)
+        provider._requires_api_key = False
+        return provider
     raise LLMError(f"Неизвестный LLM-провайдер: {provider_name!r}")
