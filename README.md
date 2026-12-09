@@ -17,7 +17,7 @@
 - ✉️ генерация сопроводительного письма (150–250 слов);
 - 🗂 история анализов в SQLite с просмотром сохранённых результатов;
 - ⬇ скачивание результатов в `.md`;
-- 🔌 переключаемые LLM-провайдеры: Groq, OpenRouter, Ollama Cloud.
+- 🔌 переключаемые LLM-провайдеры: Groq, OpenRouter, Ollama Cloud, **Ollama Local** (без интернета и API-ключа).
 
 ## Архитектура
 
@@ -28,7 +28,7 @@ Input validation (app/services/validation.py)
      ↓
 Analyzer — prompt + JSON schema (app/services/analyzer.py)
      ↓
-LLM Provider abstraction (app/llm/: base → groq / openrouter / ollama)
+LLM Provider abstraction (app/llm/: base → groq / openrouter / ollama / ollama-local)
      ↓
 Structured result (app/services/parsing.py — extract & validate JSON)
      ↓
@@ -112,6 +112,8 @@ pytest
 | `GROQ_API_KEY` / `GROQ_MODEL` | Ключ и модель Groq (бесплатный console.groq.com) |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | Ключ и модель OpenRouter |
 | `OLLAMA_API_KEY` / `OLLAMA_MODEL` | Ключ и модель Ollama Cloud |
+| `OLLAMA_LOCAL_BASE_URL` | URL локального Ollama (default `http://localhost:11434/v1`) |
+| `OLLAMA_LOCAL_MODEL` | Модель локального Ollama по умолчанию (например `llama3.1`) |
 | `TEMPERATURE` | Температура по умолчанию (0.0–1.0, default 0.2) |
 | `MAX_INPUT_CHARS` | Лимит длины входных текстов (default 30000) |
 | `DATABASE_PATH` | Путь к SQLite (default `data/resume_tailor.db`) |
@@ -125,8 +127,18 @@ API-ключи читаются **только** из `.env`. В коде клю
 - **OpenRouter** (fallback): агрегатор моделей, часть моделей бесплатна с лимитами — https://openrouter.ai
 - **Ollama Cloud**: OpenAI-совместимый облачный API (`https://ollama.com/v1`).
   ⚠️ Для облачных моделей требуется аккаунт с кредитами (плата за токены).
-  Локальный Ollama (`http://localhost:11434/v1`) бесплатен, но требует GPU/CPU-мощностей.
-  Бесплатность любого провайдера зависит от текущего free tier и rate limits — это ограничение на стороне провайдера, а не приложения.
+- **Ollama Local** (полностью бесплатно, без интернета): сервер `http://localhost:11434/v1`.
+  Установка и запуск локальных моделей:
+  ```bash
+  # 1. Установить Ollama: https://ollama.com/download
+  # 2. Скачать модель (однократно):
+  ollama pull llama3.1          # или qwen2.5-coder:7b, mistral, phi4, gemma3
+  # 3. Сервер запускается автоматически (или командой `ollama serve`)
+  ```
+  В приложении выберите провайдер **Ollama Local**, укажите имя скачанной модели —
+  API-ключ не нужен. Качество и скорость зависят от модели и вашего железа
+  (для llama3.1 8B рекомендуется ~8 ГБ RAM/VRAM).
+  Бесплатность любого облачного провайдера зависит от текущего free tier и rate limits — это ограничение на стороне провайдера, а не приложения.
 
 ## Защита от галлюцинаций
 
@@ -169,7 +181,7 @@ Python
 Streamlit
 SQLite
 LLM API
-Groq / OpenRouter (/ Ollama Cloud)
+Groq / OpenRouter / Ollama Cloud / Ollama Local
 Python logging
 python-dotenv
 pytest
@@ -187,5 +199,5 @@ pytest
 | Конфигурация | `.env` + `python-dotenv`, ключи не в коде |
 | README | README.md (установка, архитектура, ограничения) |
 | Тестирование | pytest: validation, parsing, database (без реальных LLM-запросов) |
-| AI | реальные вызовы LLM API (Groq / OpenRouter / Ollama Cloud) |
+| AI | реальные вызовы LLM API (Groq / OpenRouter / Ollama Cloud / Ollama Local) |
 | Скачивание результатов | `st.download_button` (.md) |

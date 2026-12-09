@@ -20,11 +20,14 @@ logger.info("Application started; default provider=%s", settings.llm_provider)
 
 st.set_page_config(page_title="AI Resume Tailor", page_icon="🧠", layout="wide")
 
-PROVIDERS = {"Groq": "groq", "OpenRouter": "openrouter", "Ollama Cloud": "ollama"}
+PROVIDERS = {"Groq": "groq", "OpenRouter": "openrouter",
+             "Ollama Cloud": "ollama", "Ollama Local": "ollama-local"}
 DEFAULT_MODELS = {
     "groq": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
     "openrouter": ["meta-llama/llama-3.3-70b-instruct", "anthropic/claude-3.5-haiku", "openai/gpt-4o-mini"],
     "ollama": ["gpt-oss:120b", "qwen3-coder:480b", "deepseek-v3.1:671b"],
+    "ollama-local": [settings.ollama_local_model, "llama3.1", "qwen2.5-coder:7b",
+                     "mistral", "phi4", "gemma3"],
 }
 
 
@@ -37,6 +40,10 @@ def build_provider(temperature: float):
     provider = get_provider(name, settings, temperature)
     if model:
         provider.model = model
+    if name == "ollama-local":
+        url = st.session_state.get("ollama_url", "").strip()
+        if url:
+            provider.base_url = url.rstrip("/") + "/"
     return provider
 
 
@@ -119,9 +126,15 @@ with st.sidebar:
 
     temperature = st.slider("Temperature", 0.0, 1.0, float(settings.temperature), 0.05)
 
+    if pname == "ollama-local":
+        st.text_input("Ollama URL", value=settings.ollama_local_base_url, key="ollama_url")
+        st.caption("Локальный Ollama: API-ключ не нужен. Модель должна быть установлена: "
+                   "`ollama pull llama3.1`. Скорость зависит от вашего железа.")
+
     st.divider()
     if st.button("🗂 Показать историю"):
-        st.session_state.tab_index = 2
+        st.session_state.goto_history = True
+        st.rerun()
     if st.button("🧹 Очистить текущий результат"):
         st.session_state.update({"analysis": None, "analysis_id": None,
                                  "adapted_resume": None, "cover_letter": None})
@@ -134,7 +147,10 @@ with st.sidebar:
 st.title("🧠 AI Resume Tailor")
 st.caption("AI-инструмент для анализа вакансии и адаптации резюме под требования работодателя.")
 
-tab_analyze, tab_adapt, tab_history = st.tabs(["🔍 Анализ", "✨ Адаптация", "🗂 История"])
+tab_analyze, tab_adapt, tab_history = st.tabs(
+    ["🔍 Анализ", "✨ Адаптация", "🗂 История"], key="main_tabs")
+if st.session_state.pop("goto_history", False):
+    st.session_state.main_tabs = "🗂 История"
 
 # ----- Tab: Analysis -----
 with tab_analyze:
