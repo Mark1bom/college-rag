@@ -80,6 +80,15 @@ def show_analysis(res: dict) -> None:
 
 # ---------- session state ----------
 
+# Демо-тексты применяются ДО создания text_area (иначе Streamlit запрещает
+# менять st.session_state["vacancy"]/["resume"] после инициализации виджетов).
+if "load_demo" not in st.session_state:
+    st.session_state.load_demo = None
+for _kind, _key in (("vacancy", "vacancy"), ("resume", "resume")):
+    if st.session_state.load_demo == _kind:
+        st.session_state[_key] = load_demo(_kind)
+st.session_state.load_demo = None
+
 st.session_state.setdefault("analysis", None)          # dict | None
 st.session_state.setdefault("analysis_id", None)       # int | None
 st.session_state.setdefault("adapted_resume", None)    # str | None
@@ -102,7 +111,10 @@ with st.sidebar:
         "Model", DEFAULT_MODELS[pname],
         index=0, key="model_select",
     )
-    custom_model = st.text_input("Или своя модель (приоритетнее)", value="", key="model")
+    custom_model = st.text_input(
+        "Или своя модель (приоритетнее)", value="", key="model_input"
+    )
+    # Ключ "model" не привязан к виджету — его можно безопасно перезаписывать.
     st.session_state.model = custom_model.strip() or model
 
     temperature = st.slider("Temperature", 0.0, 1.0, float(settings.temperature), 0.05)
@@ -132,14 +144,14 @@ with tab_analyze:
                                     placeholder="Вставьте текст вакансии сюда...",
                                     key="vacancy")
         if st.button("📋 Загрузить демо-вакансию"):
-            st.session_state.vacancy = load_demo("vacancy")
+            st.session_state.load_demo = "vacancy"
             st.rerun()
     with c2:
         resume_text = st.text_area("РЕЗЮМЕ", height=340,
                                    placeholder="Вставьте ваше резюме сюда...",
                                    key="resume")
         if st.button("📋 Загрузить демо-резюме"):
-            st.session_state.resume = load_demo("resume")
+            st.session_state.load_demo = "resume"
             st.rerun()
 
     if st.button("🔍 Проанализировать", type="primary"):
@@ -286,3 +298,4 @@ with tab_history:
                 if full.get("cover_letter"):
                     st.markdown("#### Сопроводительное письмо")
                     st.markdown(full["cover_letter"])
+
