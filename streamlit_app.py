@@ -80,6 +80,15 @@ def show_analysis(res: dict) -> None:
 
 # ---------- session state ----------
 
+# Демо-тексты применяются ДО создания text_area (иначе Streamlit запрещает
+# менять st.session_state["vacancy"]/["resume"] после инициализации виджетов).
+if "load_demo" not in st.session_state:
+    st.session_state.load_demo = None
+for _kind, _key in (("vacancy", "vacancy"), ("resume", "resume")):
+    if st.session_state.load_demo == _kind:
+        st.session_state[_key] = load_demo(_kind)
+st.session_state.load_demo = None
+
 st.session_state.setdefault("analysis", None)          # dict | None
 st.session_state.setdefault("analysis_id", None)       # int | None
 st.session_state.setdefault("adapted_resume", None)    # str | None
@@ -135,14 +144,14 @@ with tab_analyze:
                                     placeholder="Вставьте текст вакансии сюда...",
                                     key="vacancy")
         if st.button("📋 Загрузить демо-вакансию"):
-            st.session_state.vacancy = load_demo("vacancy")
+            st.session_state.load_demo = "vacancy"
             st.rerun()
     with c2:
         resume_text = st.text_area("РЕЗЮМЕ", height=340,
                                    placeholder="Вставьте ваше резюме сюда...",
                                    key="resume")
         if st.button("📋 Загрузить демо-резюме"):
-            st.session_state.resume = load_demo("resume")
+            st.session_state.load_demo = "resume"
             st.rerun()
 
     if st.button("🔍 Проанализировать", type="primary"):
