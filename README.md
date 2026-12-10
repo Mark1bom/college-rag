@@ -1,3 +1,5 @@
+https://college-rag-debeytjaa99ajidxzewyx7.streamlit.app/
+
 # AI Resume Tailor
 
 Веб-приложение на **Streamlit**, которое анализирует вакансию и резюме пользователя
